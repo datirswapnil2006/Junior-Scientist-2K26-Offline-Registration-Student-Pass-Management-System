@@ -152,7 +152,7 @@ BEGIN
   LOOP
     v_student_id := COALESCE(NULLIF(v_student->>'id', '')::UUID, gen_random_uuid());
     v_reg_num := v_prefix || '-' || LPAD(nextval('public.student_reg_seq')::TEXT, 6, '0');
-    v_pass_token := encode(gen_random_bytes(16), 'hex');
+    v_pass_token := replace(gen_random_uuid()::TEXT, '-', '');
 
     INSERT INTO public.students (id, registration_number, team_id, student_name, age, standard)
     VALUES (
