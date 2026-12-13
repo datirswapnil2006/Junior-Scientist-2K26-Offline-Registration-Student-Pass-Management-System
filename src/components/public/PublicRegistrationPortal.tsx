@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   Building2,
@@ -8,6 +8,7 @@ import {
   Lock,
   PlusCircle,
   RefreshCw,
+  Trash2,
   Users,
   Wifi,
   WifiOff,
@@ -93,12 +94,13 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
       school_id: sessionSchools[0]?.id ?? '',
       group_name: '',
       project_title: '',
-      students: [
-        { student_name: '', age: 14, standard: '9th' },
-        { student_name: '', age: 14, standard: '9th' },
-        { student_name: '', age: 14, standard: '9th' },
-      ],
+      students: [{ student_name: '', age: 14, standard: '9th' }],
     },
+  })
+
+  const { fields, append, remove } = useFieldArray({
+    control: teamForm.control,
+    name: 'students',
   })
 
   const onSubmitSchool = async (values: SchoolFormValues) => {
@@ -183,30 +185,12 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
       school_id: values.school_id,
       group_name: sanitizeText(values.group_name),
       project_title: sanitizeText(values.project_title),
-      students: [
-        {
-          id: generateUuid(),
-          student_name: sanitizeText(values.students[0].student_name),
-          age: Number(values.students[0].age),
-          standard: sanitizeText(values.students[0].standard),
-        },
-        {
-          id: generateUuid(),
-          student_name: sanitizeText(values.students[1].student_name),
-          age: Number(values.students[1].age),
-          standard: sanitizeText(values.students[1].standard),
-        },
-        {
-          id: generateUuid(),
-          student_name: sanitizeText(values.students[2].student_name),
-          age: Number(values.students[2].age),
-          standard: sanitizeText(values.students[2].standard),
-        },
-      ] as [
-        { id: string; student_name: string; age: number; standard: string },
-        { id: string; student_name: string; age: number; standard: string },
-        { id: string; student_name: string; age: number; standard: string },
-      ],
+      students: values.students.map((st) => ({
+        id: generateUuid(),
+        student_name: sanitizeText(st.student_name),
+        age: Number(st.age),
+        standard: sanitizeText(st.standard),
+      })),
     }
 
     try {
@@ -286,14 +270,14 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
         toast({
           type: 'success',
           title: 'Team Registered & Passes Ready!',
-          description: `Team ID: ${res.team.team_code}. All 3 student passes generated.`,
+          description: `Team ID: ${res.team.team_code}. ${mappedStudents.length} student pass${mappedStudents.length > 1 ? 'es' : ''} generated.`,
         })
       } else {
         await queueTeamOffline(payload)
         toast({
           type: 'info',
           title: 'Team Saved Offline',
-          description: '3 students queued in IndexedDB. Will auto-sync when online.',
+          description: `${payload.students.length} student${payload.students.length > 1 ? 's' : ''} queued in IndexedDB. Will auto-sync when online.`,
         })
       }
 
@@ -301,11 +285,7 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
         school_id: values.school_id,
         group_name: '',
         project_title: '',
-        students: [
-          { student_name: '', age: 14, standard: '9th' },
-          { student_name: '', age: 14, standard: '9th' },
-          { student_name: '', age: 14, standard: '9th' },
-        ],
+        students: [{ student_name: '', age: 14, standard: '9th' }],
       })
     } catch (err) {
       toast({
@@ -401,7 +381,7 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
             }`}
           >
             <Users className="h-4 w-4" />
-            2. Add Team (3 Students)
+            2. Add Team (1–3 Students)
           </button>
         </div>
 
@@ -546,7 +526,7 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
                     <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
                     <div>
                       <h3 className="font-bold text-emerald-950">
-                        Team Registered & 3 Student Passes Issued!
+                        Team Registered & {lastIssuedStudents.length} Student Pass{lastIssuedStudents.length > 1 ? 'es' : ''} Issued!
                       </h3>
                       <p className="text-xs text-emerald-800">
                         IDs: {lastIssuedStudents.map((s) => s.registration_number).join(', ')}
@@ -566,7 +546,7 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
                       }
                     >
                       <Download className="h-4 w-4" />
-                      Download 3 Passes (PDF)
+                      Download Pass{lastIssuedStudents.length > 1 ? 'es' : ''} (PDF)
                     </Button>
                     <Button size="sm" variant="outline" onClick={() => setLastIssuedStudents([])}>
                       <PlusCircle className="h-4 w-4" />
@@ -579,9 +559,9 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
 
             <Card>
               <CardHeader className="border-b border-slate-100">
-                <CardTitle className="text-lg">Add Team (Exactly 3 Students)</CardTitle>
+                <CardTitle className="text-lg">Add Team (1 to 3 Students)</CardTitle>
                 <CardDescription>
-                  Select the school you just registered and enter all 3 team members.
+                  Select the school you just registered and enter 1, 2, or up to 3 team members.
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-6">
@@ -633,6 +613,23 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
                       </div>
                     </div>
 
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-navy-900">
+                        Team Members ({fields.length} / 3)
+                      </span>
+                      {fields.length < 3 && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => append({ student_name: '', age: 14, standard: '9th' })}
+                        >
+                          <PlusCircle className="h-3.5 w-3.5" />
+                          Add Student
+                        </Button>
+                      )}
+                    </div>
+
                     {teamForm.formState.errors.students?.root && (
                       <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
                         {teamForm.formState.errors.students.root.message}
@@ -640,15 +637,27 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
                     )}
 
                     <div className="grid gap-4 md:grid-cols-3">
-                      {([0, 1, 2] as const).map((idx) => {
+                      {fields.map((field, idx) => {
                         const stErr = teamForm.formState.errors.students?.[idx]
                         return (
-                          <div key={idx} className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3">
-                            <span className="text-xs font-bold uppercase tracking-wider text-navy-800">
-                              Student {idx + 1} *
-                            </span>
+                          <div key={field.id} className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-bold uppercase tracking-wider text-navy-800">
+                                Student {idx + 1}
+                              </span>
+                              {fields.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() => remove(idx)}
+                                  className="inline-flex items-center gap-1 text-xs font-medium text-rose-600 hover:text-rose-700 cursor-pointer"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                  Remove
+                                </button>
+                              )}
+                            </div>
                             <div className="space-y-1">
-                              <Label>Full Name</Label>
+                              <Label>Full Name *</Label>
                               <Input
                                 placeholder="Full Name"
                                 {...teamForm.register(`students.${idx}.student_name` as const)}

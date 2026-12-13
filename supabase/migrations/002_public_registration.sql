@@ -126,8 +126,8 @@ DECLARE
   v_pass_token TEXT;
   v_created_students JSONB := '[]'::JSONB;
 BEGIN
-  IF jsonb_typeof(p_students) <> 'array' OR jsonb_array_length(p_students) <> 3 THEN
-    RAISE EXCEPTION 'Every team must contain exactly 3 students.';
+  IF jsonb_typeof(p_students) <> 'array' OR jsonb_array_length(p_students) < 1 OR jsonb_array_length(p_students) > 3 THEN
+    RAISE EXCEPTION 'Every team must contain between 1 and 3 students.';
   END IF;
 
   SELECT * INTO v_school FROM public.schools WHERE id = p_school_id;

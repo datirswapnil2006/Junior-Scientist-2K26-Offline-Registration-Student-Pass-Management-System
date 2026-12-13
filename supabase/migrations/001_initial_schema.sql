@@ -429,9 +429,9 @@ BEGIN
     RAISE EXCEPTION 'Authentication required';
   END IF;
 
-  -- Enforce exactly 3 students
-  IF jsonb_typeof(p_students) <> 'array' OR jsonb_array_length(p_students) <> 3 THEN
-    RAISE EXCEPTION 'Every team must contain exactly 3 students.';
+  -- Enforce 1 to 3 students per team
+  IF jsonb_typeof(p_students) <> 'array' OR jsonb_array_length(p_students) < 1 OR jsonb_array_length(p_students) > 3 THEN
+    RAISE EXCEPTION 'Every team must contain between 1 and 3 students.';
   END IF;
 
   -- Verify school exists and belongs to coordinator (or admin)

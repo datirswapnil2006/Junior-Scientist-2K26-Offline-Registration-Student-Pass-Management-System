@@ -142,7 +142,7 @@ export interface OfflineTeamPayload {
   school_id: string
   group_name: string
   project_title: string
-  students: [OfflineTeamStudentInput, OfflineTeamStudentInput, OfflineTeamStudentInput]
+  students: OfflineTeamStudentInput[]
 }
 
 export interface OfflineQueueItem {

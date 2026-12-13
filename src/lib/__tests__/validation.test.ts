@@ -32,8 +32,16 @@ describe('School & Team Validation Schemas', () => {
     expect(res.success).toBe(false)
   })
 
-  it('enforces exactly 3 distinct students in a team', () => {
-    const validTeam = teamRegistrationSchema.safeParse({
+  it('allows 1, 2, or 3 distinct students in a team and rejects 0 or 4+', () => {
+    const oneStudentTeam = teamRegistrationSchema.safeParse({
+      school_id: '550e8400-e29b-41d4-a716-446655440000',
+      group_name: 'Solo Innovator',
+      project_title: 'Smart Solar Tracker',
+      students: [{ student_name: 'Aarav Sharma', age: 14, standard: '9th' }],
+    })
+    expect(oneStudentTeam.success).toBe(true)
+
+    const threeStudentTeam = teamRegistrationSchema.safeParse({
       school_id: '550e8400-e29b-41d4-a716-446655440000',
       group_name: 'Solar Pioneers',
       project_title: 'Smart Solar Tracker',
@@ -43,7 +51,7 @@ describe('School & Team Validation Schemas', () => {
         { student_name: 'Kabir Joshi', age: 14, standard: '9th' },
       ],
     })
-    expect(validTeam.success).toBe(true)
+    expect(threeStudentTeam.success).toBe(true)
 
     const duplicateStudents = teamRegistrationSchema.safeParse({
       school_id: '550e8400-e29b-41d4-a716-446655440000',
@@ -52,10 +60,22 @@ describe('School & Team Validation Schemas', () => {
       students: [
         { student_name: 'Aarav Sharma', age: 14, standard: '9th' },
         { student_name: 'Aarav Sharma', age: 15, standard: '10th' },
-        { student_name: 'Kabir Joshi', age: 14, standard: '9th' },
       ],
     })
     expect(duplicateStudents.success).toBe(false)
+
+    const fourStudents = teamRegistrationSchema.safeParse({
+      school_id: '550e8400-e29b-41d4-a716-446655440000',
+      group_name: 'Too Big',
+      project_title: 'Smart Solar Tracker',
+      students: [
+        { student_name: 'S1', age: 14, standard: '9th' },
+        { student_name: 'S2', age: 14, standard: '9th' },
+        { student_name: 'S3', age: 14, standard: '9th' },
+        { student_name: 'S4', age: 14, standard: '9th' },
+      ],
+    })
+    expect(fourStudents.success).toBe(false)
   })
 })
 

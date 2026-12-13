@@ -43,13 +43,15 @@ export const teamRegistrationSchema = z.object({
   group_name: z.string().trim().min(2, 'Group / Team name is required').max(120),
   project_title: z.string().trim().min(3, 'Project title is required').max(200),
   students: z
-    .tuple([studentMemberSchema, studentMemberSchema, studentMemberSchema])
+    .array(studentMemberSchema)
+    .min(1, 'At least 1 student is required per team')
+    .max(3, 'A team can have a maximum of 3 students')
     .refine(
       (arr) => {
         const names = arr.map((s) => s.student_name.trim().toLowerCase())
-        return new Set(names).size === 3
+        return new Set(names).size === arr.length
       },
-      { message: 'All three students in a team must have distinct names' }
+      { message: 'Students in the same team must have distinct names' }
     ),
 })
 

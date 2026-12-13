@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CheckCircle2, CloudOff, Edit2, PlusCircle, Ticket, Users } from 'lucide-react'
+import { CheckCircle2, CloudOff, Edit2, PlusCircle, Ticket, Trash2, Users } from 'lucide-react'
 import { teamRegistrationSchema, type TeamRegistrationFormValues } from '@/lib/validation'
 import { supabase } from '@/lib/supabase'
 import { generateUuid, sanitizeText } from '@/lib/utils'
@@ -57,6 +57,7 @@ export function TeamRegistrationForm({
 
   const {
     register,
+    control,
     handleSubmit,
     watch,
     setValue,
@@ -68,12 +69,13 @@ export function TeamRegistrationForm({
       school_id: initialSchoolId || '',
       group_name: '',
       project_title: '',
-      students: [
-        { student_name: '', age: 14, standard: '9th' },
-        { student_name: '', age: 14, standard: '9th' },
-        { student_name: '', age: 14, standard: '9th' },
-      ],
+      students: [{ student_name: '', age: 14, standard: '9th' }],
     },
+  })
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: 'students',
   })
 
   useEffect(() => {
@@ -106,30 +108,12 @@ export function TeamRegistrationForm({
       school_id: values.school_id,
       group_name: sanitizeText(values.group_name),
       project_title: sanitizeText(values.project_title),
-      students: [
-        {
-          id: generateUuid(),
-          student_name: sanitizeText(values.students[0].student_name),
-          age: Number(values.students[0].age),
-          standard: sanitizeText(values.students[0].standard),
-        },
-        {
-          id: generateUuid(),
-          student_name: sanitizeText(values.students[1].student_name),
-          age: Number(values.students[1].age),
-          standard: sanitizeText(values.students[1].standard),
-        },
-        {
-          id: generateUuid(),
-          student_name: sanitizeText(values.students[2].student_name),
-          age: Number(values.students[2].age),
-          standard: sanitizeText(values.students[2].standard),
-        },
-      ] as [
-        { id: string; student_name: string; age: number; standard: string },
-        { id: string; student_name: string; age: number; standard: string },
-        { id: string; student_name: string; age: number; standard: string },
-      ],
+      students: values.students.map((st) => ({
+        id: generateUuid(),
+        student_name: sanitizeText(st.student_name),
+        age: Number(st.age),
+        standard: sanitizeText(st.standard),
+      })),
     }
 
     try {
@@ -173,11 +157,7 @@ export function TeamRegistrationForm({
         school_id: values.school_id,
         group_name: '',
         project_title: '',
-        students: [
-          { student_name: '', age: 14, standard: '9th' },
-          { student_name: '', age: 14, standard: '9th' },
-          { student_name: '', age: 14, standard: '9th' },
-        ],
+        students: [{ student_name: '', age: 14, standard: '9th' }],
       })
     } catch (err) {
       toast({
@@ -249,10 +229,10 @@ export function TeamRegistrationForm({
             <div>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Users className="h-5 w-5 text-navy-700" />
-                Team Registration (3 Students Required)
+                Team Registration (1 to 3 Students)
               </CardTitle>
               <CardDescription>
-                Every team must contain exactly three students. Passes are generated automatically.
+                Add 1, 2, or up to 3 students per team. Passes are generated automatically.
               </CardDescription>
             </div>
             <Badge variant={isOnline ? 'success' : 'warning'}>
@@ -309,13 +289,26 @@ export function TeamRegistrationForm({
               </div>
             </div>
 
-            {/* 3 Students Section */}
+            {/* 1 to 3 Students Section */}
             <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                 <h4 className="text-sm font-bold uppercase tracking-wider text-navy-900">
-                  Team Members (Exactly 3 Students)
+                  Team Members ({fields.length} / 3)
                 </h4>
-                <Badge variant="default">3 / 3 Mandatory</Badge>
+                <div className="flex items-center gap-2">
+                  <Badge variant="default">1–3 Students</Badge>
+                  {fields.length < 3 && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => append({ student_name: '', age: 14, standard: '9th' })}
+                    >
+                      <PlusCircle className="h-3.5 w-3.5" />
+                      Add Student
+                    </Button>
+                  )}
+                </div>
               </div>
 
               {errors.students?.root && (
@@ -325,18 +318,29 @@ export function TeamRegistrationForm({
               )}
 
               <div className="grid gap-4 md:grid-cols-3">
-                {([0, 1, 2] as const).map((idx) => {
+                {fields.map((field, idx) => {
                   const stErrors = errors.students?.[idx]
                   return (
                     <div
-                      key={idx}
+                      key={field.id}
                       className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3"
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold uppercase tracking-wider text-navy-800">
                           Student {idx + 1}
                         </span>
-                        <span className="text-[11px] font-medium text-slate-400">Required</span>
+                        {fields.length > 1 ? (
+                          <button
+                            type="button"
+                            onClick={() => remove(idx)}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-rose-600 hover:text-rose-700 cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Remove
+                          </button>
+                        ) : (
+                          <span className="text-[11px] font-medium text-slate-400">Required</span>
+                        )}
                       </div>
 
                       <div className="space-y-1">
@@ -397,7 +401,7 @@ export function TeamRegistrationForm({
                 {submitting
                   ? 'Registering Team...'
                   : isOnline
-                    ? 'Submit Team & Generate 3 Passes'
+                    ? `Submit Team & Generate ${fields.length} Pass${fields.length > 1 ? 'es' : ''}`
                     : 'Save Team Offline'}
               </Button>
             </div>
