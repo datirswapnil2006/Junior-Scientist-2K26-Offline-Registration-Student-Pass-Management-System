@@ -116,16 +116,21 @@ export async function exportRegistrationWorkbook({
     { header: 'Group Name', key: 'group_name' },
     { header: 'Project Title', key: 'project_title' },
     { header: 'Student Count', key: 'student_count' },
+    { header: 'Fee Amount (INR)', key: 'fee_amount' },
+    { header: 'Payment Status', key: 'payment_status' },
   ])
   teams.forEach((t) => {
     const count = students.filter((st) => st.team_id === t.id).length
     const schoolName = t.school?.school_name ?? schoolMap.get(t.school_id)?.school_name ?? '—'
+    const feeAmount = t.fee_amount ?? count * 100
     wsTeams.addRow({
       team_code: t.team_code,
       school_name: schoolName,
       group_name: t.group_name,
       project_title: t.project_title,
       student_count: count,
+      fee_amount: feeAmount,
+      payment_status: (t.payment_status ?? 'unpaid').toUpperCase(),
     })
   })
   finalizeSheet(wsTeams)
@@ -140,6 +145,7 @@ export async function exportRegistrationWorkbook({
     { header: 'School Name', key: 'school_name' },
     { header: 'Team Name', key: 'team_name' },
     { header: 'Project Title', key: 'project_title' },
+    { header: 'Team Payment', key: 'payment_status' },
     { header: 'Teacher Name', key: 'teacher_name' },
     { header: 'Teacher Contact', key: 'teacher_contact' },
     { header: 'Coordinator', key: 'coordinator' },
@@ -154,9 +160,10 @@ export async function exportRegistrationWorkbook({
       school_name: school?.school_name ?? '—',
       team_name: st.team?.group_name ?? '—',
       project_title: st.team?.project_title ?? '—',
+      payment_status: (st.team?.payment_status ?? 'unpaid').toUpperCase(),
       teacher_name: school?.teacher_name ?? '—',
       teacher_contact: school?.teacher_contact ?? '—',
-      coordinator: school?.coordinator?.full_name ?? '—',
+      coordinator: school?.coordinator?.full_name ?? school?.submitted_by_name ?? 'Field Submission',
     })
   })
   finalizeSheet(wsStudents)

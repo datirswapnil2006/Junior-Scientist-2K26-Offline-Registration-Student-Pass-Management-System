@@ -94,6 +94,7 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
       school_id: sessionSchools[0]?.id ?? '',
       group_name: '',
       project_title: '',
+      payment_status: 'unpaid',
       students: [{ student_name: '', age: 14, standard: '9th' }],
     },
   })
@@ -185,6 +186,7 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
       school_id: values.school_id,
       group_name: sanitizeText(values.group_name),
       project_title: sanitizeText(values.project_title),
+      payment_status: values.payment_status,
       students: values.students.map((st) => ({
         id: generateUuid(),
         student_name: sanitizeText(st.student_name),
@@ -201,6 +203,7 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
           p_group_name: payload.group_name,
           p_project_title: payload.project_title,
           p_students: payload.students,
+          p_payment_status: payload.payment_status,
         })
         if (error) throw new Error(error.message)
 
@@ -285,6 +288,7 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
         school_id: values.school_id,
         group_name: '',
         project_title: '',
+        payment_status: 'unpaid',
         students: [{ student_name: '', age: 14, standard: '9th' }],
       })
     } catch (err) {
@@ -690,6 +694,28 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
                           </div>
                         )
                       })}
+                    </div>
+
+                    {/* Fee & Payment Status Box */}
+                    <div className="flex flex-col gap-4 rounded-xl border border-navy-100 bg-navy-50/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-wider text-navy-900">
+                          Registration Fee (₹100 / Student)
+                        </p>
+                        <p className="mt-0.5 text-lg font-extrabold text-navy-900">
+                          ₹{fields.length * 100}{' '}
+                          <span className="text-xs font-normal text-slate-500">
+                            ({fields.length} student{fields.length > 1 ? 's' : ''} × ₹100)
+                          </span>
+                        </p>
+                      </div>
+                      <div className="w-full sm:w-52 space-y-1">
+                        <Label>Payment Status *</Label>
+                        <Select {...teamForm.register('payment_status')}>
+                          <option value="unpaid">Unpaid (Pending)</option>
+                          <option value="paid">Paid (Cash / Received)</option>
+                        </Select>
+                      </div>
                     </div>
 
                     <div className="flex justify-end gap-3">

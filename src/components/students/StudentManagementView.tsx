@@ -165,6 +165,7 @@ export function StudentManagementView({
                   <th className="py-3 pr-3">Age</th>
                   <th className="py-3 pr-3">Std</th>
                   <th className="py-3 pr-3">Project Title</th>
+                  <th className="py-3 pr-3">Payment</th>
                   <th className="py-3 pr-3">Pass Status</th>
                   <th className="py-3 text-right">Actions</th>
                 </tr>
@@ -186,6 +187,11 @@ export function StudentManagementView({
                     <td className="py-3 pr-3 text-xs">{st.standard}</td>
                     <td className="py-3 pr-3 text-xs text-slate-600 max-w-[200px] truncate">
                       {st.team?.project_title ?? '—'}
+                    </td>
+                    <td className="py-3 pr-3">
+                      <Badge variant={st.team?.payment_status === 'paid' ? 'success' : 'warning'}>
+                        {(st.team?.payment_status ?? 'unpaid').toUpperCase()}
+                      </Badge>
                     </td>
                     <td className="py-3 pr-3">
                       <Badge
@@ -224,7 +230,7 @@ export function StudentManagementView({
                 ))}
                 {filteredStudents.length === 0 && (
                   <tr>
-                    <td colSpan={9} className="py-10 text-center text-sm text-slate-400">
+                    <td colSpan={10} className="py-10 text-center text-sm text-slate-400">
                       No students match the selected filters.
                     </td>
                   </tr>

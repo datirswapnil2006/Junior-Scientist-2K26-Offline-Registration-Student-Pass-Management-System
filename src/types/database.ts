@@ -4,6 +4,8 @@ export type SyncStatus = 'pending' | 'syncing' | 'synced' | 'failed'
 
 export type DistributionStatus = 'pending' | 'downloaded' | 'shared' | 'confirmed'
 
+export type PaymentStatus = 'paid' | 'unpaid'
+
 export type PassStatus = 'issued' | 'verified' | 'revoked'
 
 export type NavTab =
@@ -71,6 +73,8 @@ export interface Team {
   group_name: string
   project_title: string
   coordinator_id: string | null
+  payment_status?: PaymentStatus
+  fee_amount?: number
   created_at: string
   updated_at: string
   // Joined fields
@@ -142,6 +146,7 @@ export interface OfflineTeamPayload {
   school_id: string
   group_name: string
   project_title: string
+  payment_status: PaymentStatus
   students: OfflineTeamStudentInput[]
 }
 

@@ -68,7 +68,7 @@ export function useRegistrationData(): RegistrationDataset {
             .order('created_at', { ascending: false }),
           supabase
             .from('students')
-            .select('*, pass:passes(*), team:teams(id, team_code, group_name, project_title, school_id, coordinator_id, school:schools(id, school_code, school_name, teacher_name, teacher_contact, coordinator_id, coordinator:profiles!schools_coordinator_id_fkey(full_name, email)))')
+            .select('*, pass:passes(*), team:teams(id, team_code, group_name, project_title, school_id, coordinator_id, payment_status, fee_amount, school:schools(id, school_code, school_name, teacher_name, teacher_contact, coordinator_id, coordinator:profiles!schools_coordinator_id_fkey(full_name, email)))')
             .order('created_at', { ascending: false }),
         ])
 
@@ -150,6 +150,8 @@ export function useRegistrationData(): RegistrationDataset {
             group_name: p.group_name,
             project_title: p.project_title,
             coordinator_id: user.id,
+            payment_status: p.payment_status ?? 'unpaid',
+            fee_amount: p.students.length * 100,
             created_at: q.created_at,
             updated_at: q.updated_at,
             school: matchedSchool,

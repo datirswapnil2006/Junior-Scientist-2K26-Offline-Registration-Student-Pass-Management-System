@@ -42,6 +42,7 @@ export const teamRegistrationSchema = z.object({
   school_id: z.string().uuid('Please select a registered school'),
   group_name: z.string().trim().min(2, 'Group / Team name is required').max(120),
   project_title: z.string().trim().min(3, 'Project title is required').max(200),
+  payment_status: z.enum(['paid', 'unpaid']).default('unpaid'),
   students: z
     .array(studentMemberSchema)
     .min(1, 'At least 1 student is required per team')

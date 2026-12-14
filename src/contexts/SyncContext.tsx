@@ -91,6 +91,7 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
         p_group_name: p.group_name,
         p_project_title: p.project_title,
         p_students: p.students,
+        p_payment_status: p.payment_status ?? 'unpaid',
       })
       if (error) throw new Error(error.message)
     }

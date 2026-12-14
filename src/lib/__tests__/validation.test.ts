@@ -37,9 +37,13 @@ describe('School & Team Validation Schemas', () => {
       school_id: '550e8400-e29b-41d4-a716-446655440000',
       group_name: 'Solo Innovator',
       project_title: 'Smart Solar Tracker',
+      payment_status: 'paid',
       students: [{ student_name: 'Aarav Sharma', age: 14, standard: '9th' }],
     })
     expect(oneStudentTeam.success).toBe(true)
+    if (oneStudentTeam.success) {
+      expect(oneStudentTeam.data.payment_status).toBe('paid')
+    }
 
     const threeStudentTeam = teamRegistrationSchema.safeParse({
       school_id: '550e8400-e29b-41d4-a716-446655440000',
@@ -52,6 +56,9 @@ describe('School & Team Validation Schemas', () => {
       ],
     })
     expect(threeStudentTeam.success).toBe(true)
+    if (threeStudentTeam.success) {
+      expect(threeStudentTeam.data.payment_status).toBe('unpaid')
+    }
 
     const duplicateStudents = teamRegistrationSchema.safeParse({
       school_id: '550e8400-e29b-41d4-a716-446655440000',
