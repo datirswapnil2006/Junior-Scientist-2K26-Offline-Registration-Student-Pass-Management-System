@@ -9,6 +9,10 @@ ALTER TABLE public.teams
 UPDATE public.teams t
 SET fee_amount = GREATEST((SELECT COUNT(*) FROM public.students s WHERE s.team_id = t.id), 1) * 100;
 
+-- Drop old 5-argument overloads so there is no function ambiguity
+DROP FUNCTION IF EXISTS public.register_team_with_students(UUID, UUID, TEXT, TEXT, JSONB);
+DROP FUNCTION IF EXISTS public.register_team_public(UUID, UUID, TEXT, TEXT, JSONB);
+
 CREATE OR REPLACE FUNCTION public.register_team_with_students(
   p_team_id UUID,
   p_school_id UUID,
@@ -213,4 +217,4 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION public.register_team_public TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.register_team_public(UUID, UUID, TEXT, TEXT, JSONB, TEXT) TO anon, authenticated;
