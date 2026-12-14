@@ -20,10 +20,10 @@ const buttonVariants = cva(
           'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700',
       },
       size: {
-        default: 'h-10 px-4 py-2',
-        sm: 'h-8 rounded-md px-3 text-xs',
-        lg: 'h-11 rounded-lg px-6 text-base',
-        icon: 'h-9 w-9',
+        default: 'h-11 sm:h-10 px-4 py-2',
+        sm: 'h-9 sm:h-8 rounded-md px-3 text-xs',
+        lg: 'h-12 sm:h-11 rounded-lg px-6 text-base',
+        icon: 'h-10 w-10 sm:h-9 sm:w-9',
       },
     },
     defaultVariants: {
@@ -110,7 +110,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      'flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-navy-600 focus:outline-none focus:ring-2 focus:ring-navy-600/15 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500',
+      'flex h-11 sm:h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-navy-600 focus:outline-none focus:ring-2 focus:ring-navy-600/15 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500',
       className
     )}
     {...props}
@@ -125,7 +125,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      'flex min-h-[80px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-navy-600 focus:outline-none focus:ring-2 focus:ring-navy-600/15 disabled:cursor-not-allowed disabled:bg-slate-50',
+      'flex min-h-[84px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-navy-600 focus:outline-none focus:ring-2 focus:ring-navy-600/15 disabled:cursor-not-allowed disabled:bg-slate-50',
       className
     )}
     {...props}
@@ -140,7 +140,7 @@ export const Select = React.forwardRef<
   <select
     ref={ref}
     className={cn(
-      'flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-navy-600 focus:outline-none focus:ring-2 focus:ring-navy-600/15 disabled:cursor-not-allowed disabled:bg-slate-50',
+      'flex h-11 sm:h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 focus:border-navy-600 focus:outline-none focus:ring-2 focus:ring-navy-600/15 disabled:cursor-not-allowed disabled:bg-slate-50',
       className
     )}
     {...props}
@@ -207,31 +207,31 @@ export function Modal({
   if (!open) return null
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/50 p-0 sm:p-4 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
         className={cn(
-          'w-full max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl',
+          'w-full max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-slate-200 bg-white shadow-xl',
           maxWidth
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between border-b border-slate-100 px-6 py-4">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">{title}</h2>
-            {description && <p className="mt-0.5 text-sm text-slate-500">{description}</p>}
+        <div className="sticky top-0 z-10 flex items-start justify-between border-b border-slate-100 bg-white/95 px-4 py-3.5 sm:px-6 sm:py-4 backdrop-blur-xs">
+          <div className="min-w-0 pr-2">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 truncate">{title}</h2>
+            {description && <p className="mt-0.5 text-xs sm:text-sm text-slate-500">{description}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600 shrink-0"
             aria-label="Close modal"
           >
             ✕
           </button>
         </div>
-        <div className="p-6">{children}</div>
+        <div className="p-4 sm:p-6">{children}</div>
       </div>
     </div>
   )

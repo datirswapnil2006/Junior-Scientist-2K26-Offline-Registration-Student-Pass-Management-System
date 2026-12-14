@@ -224,7 +224,49 @@ export function StudentPassesView({ schools, teams, students }: StudentPassesVie
         </CardHeader>
 
         <CardContent>
-          <div className="overflow-x-auto">
+          {/* Mobile Card List */}
+          <div className="space-y-2.5 md:hidden">
+            {filteredStudents.map((st) => (
+              <div
+                key={st.id}
+                className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-3"
+              >
+                <div className="min-w-0">
+                  <p className="font-mono text-[11px] font-bold text-navy-800">
+                    {st.registration_number}
+                  </p>
+                  <p className="truncate text-sm font-bold text-slate-900">{st.student_name}</p>
+                  <p className="truncate text-xs text-slate-500">
+                    {st.team?.school?.school_name ?? '—'} · {st.team?.group_name ?? '—'}
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="shrink-0"
+                  disabled={busy !== null}
+                  onClick={() =>
+                    handleDownload(
+                      [st],
+                      `${st.registration_number}_${st.student_name.replace(/\s+/g, '_')}.pdf`,
+                      st.id
+                    )
+                  }
+                >
+                  <Download className="h-3.5 w-3.5 text-emerald-600" />
+                  PDF
+                </Button>
+              </div>
+            ))}
+            {filteredStudents.length === 0 && (
+              <p className="py-8 text-center text-sm text-slate-400">
+                No issued student passes match your filter.
+              </p>
+            )}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">

@@ -315,7 +315,75 @@ export function SchoolManagementView({
         </CardHeader>
 
         <CardContent>
-          <div className="overflow-x-auto">
+          {/* Mobile Card List */}
+          <div className="space-y-3 md:hidden">
+            {paginated.map((school) => {
+              const stats = getSchoolStats(school.id)
+              return (
+                <div
+                  key={school.id}
+                  className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-mono text-[11px] font-bold text-navy-700">
+                        {school.school_code}
+                      </p>
+                      <h4 className="font-bold text-slate-900 leading-snug">
+                        {school.school_name}
+                      </h4>
+                      <p className="text-xs text-slate-500">
+                        {school.city}, {school.district}
+                      </p>
+                    </div>
+                    <Badge variant="default" className="shrink-0">
+                      {stats.teamsCount}T · {stats.studentsCount}S
+                    </Badge>
+                  </div>
+
+                  <div className="text-xs text-slate-600 space-y-0.5 border-t border-slate-200/70 pt-2">
+                    <p>
+                      <span className="text-slate-400">Teacher:</span> {school.teacher_name} ({school.teacher_contact})
+                    </p>
+                    <p>
+                      <span className="text-slate-400">By:</span>{' '}
+                      {school.coordinator?.full_name ?? school.submitted_by_name ?? 'Field Submission'}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    <Button size="sm" variant="outline" onClick={() => setViewingSchool(school)}>
+                      <Eye className="h-3.5 w-3.5" /> Passes
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => onAddTeam(school.id)}>
+                      <PlusCircle className="h-3.5 w-3.5" /> Team
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => handleDownloadSchoolPasses(school)}>
+                      <Download className="h-3.5 w-3.5 text-emerald-600" /> PDF
+                    </Button>
+                    {school.sync_status === 'synced' && (
+                      <Button size="sm" variant="ghost" onClick={() => handleOpenEdit(school)}>
+                        <Edit2 className="h-3.5 w-3.5" />
+                      </Button>
+                    )}
+                    {isAdmin && (
+                      <Button size="sm" variant="ghost" onClick={() => handleDeleteSchool(school)}>
+                        <Trash2 className="h-3.5 w-3.5 text-rose-600" />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+            {paginated.length === 0 && (
+              <p className="py-8 text-center text-sm text-slate-400">
+                No schools found matching your search.
+              </p>
+            )}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">

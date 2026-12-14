@@ -173,7 +173,7 @@ export function DashboardView({
           <CardTitle>Quick Actions</CardTitle>
           <CardDescription>Jump directly to core registration and pass workflows</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-wrap gap-2.5 pt-2">
+        <CardContent className="grid grid-cols-1 gap-2.5 pt-2 sm:flex sm:flex-wrap">
           <Button onClick={() => onNavigate('school-registration')}>
             <Building2 className="h-4 w-4" />
             Register New School

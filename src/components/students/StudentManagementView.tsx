@@ -154,7 +154,65 @@ export function StudentManagementView({
         </CardHeader>
 
         <CardContent>
-          <div className="overflow-x-auto">
+          {/* Mobile Card List */}
+          <div className="space-y-3 md:hidden">
+            {filteredStudents.map((st) => (
+              <div
+                key={st.id}
+                className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-2"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-mono text-[11px] font-bold text-navy-800">
+                      {st.registration_number}
+                    </p>
+                    <p className="font-bold text-slate-900">{st.student_name}</p>
+                    <p className="text-xs text-slate-500 truncate">
+                      {st.team?.school?.school_name ?? '—'}
+                    </p>
+                  </div>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <Badge variant={st.team?.payment_status === 'paid' ? 'success' : 'warning'}>
+                      {(st.team?.payment_status ?? 'unpaid').toUpperCase()}
+                    </Badge>
+                    <Badge
+                      variant={
+                        st.pass?.status === 'verified'
+                          ? 'success'
+                          : st.pass?.status === 'issued'
+                            ? 'info'
+                            : 'warning'
+                      }
+                    >
+                      {st.pass?.status?.toUpperCase() ?? 'PENDING'}
+                    </Badge>
+                  </div>
+                </div>
+
+                <div className="text-xs text-slate-600 border-t border-slate-200/70 pt-2 flex items-center justify-between gap-2">
+                  <span className="truncate">
+                    {st.team?.group_name ?? '—'} · Std {st.standard} · {st.age}y
+                  </span>
+                  <div className="flex gap-1 shrink-0">
+                    <Button size="sm" variant="outline" onClick={() => setViewingStudent(st)}>
+                      <Eye className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => handleDownloadPass(st)}>
+                      <Download className="h-3.5 w-3.5 text-emerald-600" /> PDF
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ))}
+            {filteredStudents.length === 0 && (
+              <p className="py-8 text-center text-sm text-slate-400">
+                No students match the selected filters.
+              </p>
+            )}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">

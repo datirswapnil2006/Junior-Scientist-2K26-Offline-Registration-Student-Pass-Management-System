@@ -306,37 +306,49 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
     <div className="min-h-screen bg-slate-50 flex flex-col">
       {/* Header */}
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
-              <img
-                src={settings.logo_url || '/college-logo.jpg'}
-                alt={settings.organizer_name}
-                className="h-full w-full rounded-lg object-contain"
-              />
+        <div className="mx-auto flex max-w-5xl flex-col gap-2.5 px-3.5 py-3 sm:px-4 sm:py-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
+                <img
+                  src={settings.logo_url || '/college-logo.jpg'}
+                  alt={settings.organizer_name}
+                  className="h-full w-full rounded-lg object-contain"
+                />
+              </div>
+              <div className="min-w-0">
+                <h1 className="truncate text-sm font-extrabold text-navy-900 sm:text-lg">
+                  {settings.event_title}
+                </h1>
+                <p className="truncate text-[11px] sm:text-xs text-slate-500">
+                  {settings.organizer_name}
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-base font-extrabold text-navy-900 sm:text-lg">
-                {settings.event_title} – Field Registration
-              </h1>
-              <p className="text-xs text-slate-500">
-                {settings.organizer_name} · {formatDate(settings.event_date)}
-              </p>
-            </div>
+
+            <Button size="sm" variant="default" onClick={onOpenLogin} className="sm:hidden shrink-0">
+              <Lock className="h-3.5 w-3.5" />
+              Login
+            </Button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={isOnline ? 'success' : 'warning'}>
-              {isOnline ? (
-                <span className="flex items-center gap-1">
-                  <Wifi className="h-3 w-3" /> Online
-                </span>
-              ) : (
-                <span className="flex items-center gap-1">
-                  <WifiOff className="h-3 w-3" /> Offline
-                </span>
-              )}
-            </Badge>
+          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+            <div className="flex items-center gap-2">
+              <Badge variant={isOnline ? 'success' : 'warning'}>
+                {isOnline ? (
+                  <span className="flex items-center gap-1">
+                    <Wifi className="h-3 w-3" /> Online
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-1">
+                    <WifiOff className="h-3 w-3" /> Offline
+                  </span>
+                )}
+              </Badge>
+              <span className="text-[11px] font-medium text-slate-500 sm:hidden">
+                {formatDate(settings.event_date)}
+              </span>
+            </div>
 
             {pendingCount > 0 && (
               <Button
@@ -351,7 +363,7 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
               </Button>
             )}
 
-            <Button size="sm" variant="default" onClick={onOpenLogin}>
+            <Button size="sm" variant="default" onClick={onOpenLogin} className="hidden sm:inline-flex">
               <Lock className="h-3.5 w-3.5" />
               Admin / Staff Login
             </Button>
@@ -360,32 +372,32 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto w-full max-w-5xl flex-1 p-4 sm:p-6 space-y-6">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-3 py-4 sm:p-6 space-y-4 sm:space-y-6">
         {/* Step Switcher */}
-        <div className="grid grid-cols-2 gap-3 rounded-2xl bg-white p-2 border border-slate-200 shadow-xs">
+        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-white p-1.5 border border-slate-200 shadow-xs">
           <button
             type="button"
             onClick={() => setStep('school')}
-            className={`flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold transition-all cursor-pointer ${
+            className={`flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl py-2.5 sm:py-3 px-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               step === 'school'
                 ? 'bg-navy-900 text-white shadow-sm'
                 : 'text-slate-600 hover:bg-slate-50'
             }`}
           >
-            <Building2 className="h-4 w-4" />
-            1. Register School
+            <Building2 className="h-4 w-4 shrink-0" />
+            <span>1. School</span>
           </button>
           <button
             type="button"
             onClick={() => setStep('team')}
-            className={`flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold transition-all cursor-pointer ${
+            className={`flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl py-2.5 sm:py-3 px-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               step === 'team'
                 ? 'bg-navy-900 text-white shadow-sm'
                 : 'text-slate-600 hover:bg-slate-50'
             }`}
           >
-            <Users className="h-4 w-4" />
-            2. Add Team (1–3 Students)
+            <Users className="h-4 w-4 shrink-0" />
+            <span>2. Team (1–3)</span>
           </button>
         </div>
 
@@ -409,8 +421,8 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="p-6">
-              <form onSubmit={schoolForm.handleSubmit(onSubmitSchool)} className="space-y-6">
+            <CardContent className="p-4 sm:p-6">
+              <form onSubmit={schoolForm.handleSubmit(onSubmitSchool)} className="space-y-5 sm:space-y-6">
                 {/* Volunteer / Coordinator Info */}
                 <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-4 space-y-3">
                   <p className="text-xs font-bold uppercase tracking-wider text-navy-900">
@@ -507,7 +519,7 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
                 </div>
 
                 <div className="flex justify-end">
-                  <Button type="submit" size="lg" disabled={submittingSchool}>
+                  <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={submittingSchool}>
                     {submittingSchool
                       ? 'Saving School...'
                       : isOnline
@@ -568,7 +580,7 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
                   Select the school you just registered and enter 1, 2, or up to 3 team members.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="p-6">
+              <CardContent className="p-4 sm:p-6">
                 {sessionSchools.length === 0 ? (
                   <div className="py-8 text-center space-y-3">
                     <p className="text-sm text-slate-500">
@@ -718,11 +730,11 @@ export function PublicRegistrationPortal({ onOpenLogin }: { onOpenLogin: () => v
                       </div>
                     </div>
 
-                    <div className="flex justify-end gap-3">
-                      <Button type="button" variant="outline" onClick={() => setStep('school')}>
+                    <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3">
+                      <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => setStep('school')}>
                         Register Another School
                       </Button>
-                      <Button type="submit" size="lg" disabled={submittingTeam}>
+                      <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={submittingTeam}>
                         {submittingTeam
                           ? 'Submitting Team...'
                           : isOnline
